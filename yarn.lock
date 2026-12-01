@@ -3422,7 +3422,7 @@ __metadata:
 
 "opticm@git+https://github.com/takty/opticm.git#main":
   version: 0.1.0
-  resolution: "opticm@https://github.com/takty/opticm.git#commit=29680b21f07a23d1c90fcb9ba6b7ab1b153c99e3"
+  resolution: "opticm@https://github.com/takty/opticm.git#commit=266185ea3dafc456c6cc7cb2d72e6f87d2439daa"
   dependencies:
     "@codemirror/autocomplete": "npm:6.20.4"
     "@codemirror/commands": "npm:6.11.2"
@@ -3443,7 +3443,7 @@ __metadata:
     tern: "npm:0.24.3"
     tree-sitter-java: "npm:0.23.5"
     web-tree-sitter: "npm:0.27.2"
-  checksum: 10c0/6a67081d2f04da34958a5d88a86a970166e9ee0157e8714523878c91901c54a537783db72de05ad22d7d034f6c75ba29db469c26c1accd6a020ff782f1f718b0
+  checksum: 10c0/0c1022a32fb1e6f9bc65b98559d2b64224c22e824d93417c10a9e29961ab62a5f23c7fd04cbb793578930234f1653bbe8e0083785e34b927acd90a0c9deb5161
   languageName: node
   linkType: hard
 
