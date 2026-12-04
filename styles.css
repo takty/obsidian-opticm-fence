@@ -29,6 +29,10 @@
 	overflow-wrap: anywhere;
 }
 
+.print .opticm-fence-block > .opticm-fence-title {
+	font-weight: bold;
+}
+
 .opticm-fence-viewer .opticm .cm-editor {
 	font-family: var(--font-monospace);
 	font-size: var(--code-size);
