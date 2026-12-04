@@ -1,7 +1,7 @@
 import MarkdownIt from 'markdown-it';
 import OpticmFencePlugin from '../src/main';
 
-const markdown = `~~~java-o title:"Example.java" ln:27 hl:2-3
+const markdown = `~~~java-o title:"Example.java" ln:27 hl:28-29
 void main() {
 	int value = 10;
 	System.out.println(value);

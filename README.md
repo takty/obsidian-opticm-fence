@@ -13,7 +13,7 @@ The minimum Obsidian version is 1.15.1. The plugin bundles its Java analysis wor
 ## Write a code fence
 
 ~~~~markdown
-~~~java-o title:"Example program.java" ln:27 hl:2-3
+~~~java-o title:"Example program.java" ln:27 hl:28-29
 void main() {
     int value = 10;
     System.out.println(value);
@@ -25,7 +25,7 @@ void main() {
 | --- | --- |
 | `title` | Displays a title. Use single or double quotes around a title with spaces. |
 | `ln` | Shows line numbers by default. Use `ln:false` to hide them, `ln:true` to show them from 1, `ln:function` to number lines within each function, or a positive integer such as `ln:27` to set the first number. |
-| `hl` | Highlights physical lines of the block, counting from 1 independently of the displayed line numbers. Separate individual lines and inclusive ranges with commas, as in `hl:1,3-5`. |
+| `hl` | Highlights lines using the starting number set by a numeric `ln`. Otherwise, count from 1 at the start of the block, including with `ln:false` and `ln:function`. Separate individual lines and inclusive ranges with commas, as in `hl:28-30,34-36`. |
 
 Options accept both `:` and `=`. The Viewer is read-only and supports selecting and copying text. It shows syntax and semantic highlighting, structure guides, variable declarations and references, and indentation guides. Code Styler's folding and text or regular-expression highlight matching are outside the supported option set.
 

@@ -16,7 +16,7 @@ export function parseFenceOptions(openingLine: string, lineCount: number): Fence
 		return options;
 	}
 
-	const lines = new Set<number>();
+	const highlightRanges: string[] = [];
 	const tokens = /(?:[^\s"']+|"[^"]*"|'[^']*')+/g;
 	for (const [token] of (fence[2] ?? '').matchAll(tokens)) {
 		const option = /^([a-z]+)[:=](.*)$/i.exec(token);
@@ -38,18 +38,26 @@ export function parseFenceOptions(openingLine: string, lineCount: number): Fence
 				break;
 			}
 			case 'hl':
-				for (const part of value.split(',')) {
-					const range = /^(\d+)(?:-(\d+))?$/.exec(part);
-					if (!range) {
-						continue;
-					}
-					const first = Number(range[1]);
-					const last = Math.min(Number(range[2] ?? range[1]), lineCount);
-					for (let line = first; line >= 1 && line <= last; line += 1) {
-						lines.add(line - 1);
-					}
+				for (const range of value.split(',')) {
+					highlightRanges.push(range);
 				}
 				break;
+		}
+	}
+	const lines = new Set<number>();
+	for (const part of highlightRanges) {
+		const range = /^(\d+)(?:-(\d+))?$/.exec(part);
+		if (!range) {
+			continue;
+		}
+		const first = Number(range[1]);
+		if (first < 1) {
+			continue;
+		}
+		const startIndex = Math.max(0, first - options.lineNumberStart);
+		const endIndex = Math.min(lineCount - 1, Number(range[2] ?? range[1]) - options.lineNumberStart);
+		for (let index = startIndex; index <= endIndex; index += 1) {
+			lines.add(index);
 		}
 	}
 	options.highlightedLines = [...lines];
