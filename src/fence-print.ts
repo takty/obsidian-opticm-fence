@@ -1,35 +1,3 @@
-function drawLineNumber(
-	number: HTMLElement, label: string, context: CanvasRenderingContext2D | null, font: string, color: string,
-): void {
-	if (!context) {
-		number.textContent = label;
-		return;
-	}
-
-	// PDF viewers select text independently of the page's user-select rules.
-	const scale = 3;
-	context.font = font;
-	const metrics = context.measureText(label);
-	const width = Math.ceil(metrics.width);
-	const ascent = Math.ceil(metrics.fontBoundingBoxAscent);
-	const descent = Math.ceil(metrics.fontBoundingBoxDescent);
-	const height = ascent + descent;
-	const canvas = context.canvas;
-	canvas.width = width * scale;
-	canvas.height = height * scale;
-	context.scale(scale, scale);
-	context.font = font;
-	context.fillStyle = color;
-	context.fillText(label, 0, ascent);
-
-	const image = number.appendChild(number.ownerDocument.createElement('img'));
-	image.alt = '';
-	image.width = width;
-	image.height = height;
-	image.style.verticalAlign = -descent + 'px';
-	image.src = canvas.toDataURL();
-}
-
 export function snapshotPrintBlock(
 	host: HTMLElement, source: string, lineNumbers: boolean | 'function', lineNumberStart: number, highlightedLines: number[],
 ): HTMLElement {
@@ -53,15 +21,21 @@ export function snapshotPrintBlock(
 		const { fontFamily, fontSize, lineHeight, tabSize } = contentStyle;
 		Object.assign(block.style, { fontFamily, fontSize, lineHeight, tabSize });
 	}
-	const numberFont = contentStyle
-		? `${contentStyle.fontSize} ${contentStyle.fontFamily}`
-		: '14px monospace';
 	const gutter = host.querySelector('.cm-gutters');
 	const gutterStyle = gutter ? window.getComputedStyle(gutter) : undefined;
 	const gutterEdge = lineNumbers === true && gutter
 		? window.getComputedStyle(gutter, '::after')
 		: undefined;
 	const numberWidth = gutter?.getBoundingClientRect().width || 30;
+	// Keep the grid intact when Obsidian applies print styles to block elements.
+	block.style.setProperty('display', 'grid', 'important');
+	block.style.setProperty('grid-template-columns', lineNumbers ? `${numberWidth}px minmax(0, 1fr)` : 'minmax(0, 1fr)', 'important');
+	const codeColumn = block.appendChild(document.createElement('div'));
+	codeColumn.style.setProperty('display', 'contents', 'important');
+	const gutterColumn = lineNumbers ? block.appendChild(document.createElement('div')) : undefined;
+	if (gutterColumn) {
+		gutterColumn.style.setProperty('display', 'contents', 'important');
+	}
 	const padding = lines[0] ? window.getComputedStyle(lines[0]).paddingLeft : '4px';
 	// CodeMirror places an invisible width spacer before the rendered gutter rows.
 	const functionNumbers = lineNumbers === 'function'
@@ -73,20 +47,22 @@ export function snapshotPrintBlock(
 	const numberHighlightStyle = highlightedNumber ? window.getComputedStyle(highlightedNumber) : undefined;
 
 	for (const [index, sourceLine] of sourceLines.entries()) {
-		const row = block.appendChild(document.createElement('div'));
+		const row = codeColumn.appendChild(document.createElement('div'));
 		row.className = 'opticm-fence-print-row';
+		row.style.gridColumn = gutterColumn ? '2' : '1';
+		row.style.gridRow = String(index + 1);
 		const highlighted = highlights.has(index);
 		if (highlighted && lineHighlightStyle) {
 			const highlight = row.appendChild(document.createElement('span'));
 			highlight.className = 'opticm-fence-print-highlight';
-			highlight.style.left = lineNumbers ? numberWidth + 'px' : '0';
 			highlight.style.backgroundColor = lineHighlightStyle.backgroundColor;
 			highlight.style.backgroundImage = lineHighlightStyle.backgroundImage;
 		}
-		if (lineNumbers) {
-			const number = row.appendChild(document.createElement('span'));
+		if (gutterColumn) {
+			const number = gutterColumn.appendChild(document.createElement('div'));
 			number.className = 'opticm-fence-print-number';
-			number.style.width = numberWidth + 'px';
+			number.style.gridColumn = '1';
+			number.style.gridRow = row.style.gridRow;
 			if (gutterStyle) {
 				number.style.backgroundColor = gutterStyle.backgroundColor;
 				number.style.color = gutterStyle.color;
@@ -95,10 +71,7 @@ export function snapshotPrintBlock(
 				number.style.borderRight = `${gutterEdge.width} solid ${gutterEdge.backgroundColor}`;
 			}
 			const marker = functionNumbers[index];
-			const label = marker?.textContent ?? String(lineNumberStart + index);
-			if (label.trim()) {
-				drawLineNumber(number, label, context, numberFont, gutterStyle?.color ?? '#666');
-			}
+			number.textContent = marker?.textContent ?? String(lineNumberStart + index);
 			if (marker) {
 				const alternate = window.getComputedStyle(marker, '::before');
 				if (alternate.content !== 'none' && alternate.content !== 'normal') {
@@ -146,7 +119,7 @@ export function snapshotPrintBlock(
 		const image = row.appendChild(document.createElement('img'));
 		image.className = 'opticm-fence-print-guide';
 		image.alt = '';
-		image.style.left = (canvasBounds.left - editorBounds.left) + 'px';
+		image.style.left = (canvasBounds.left - editorBounds.left - (lineNumbers ? numberWidth : 0)) + 'px';
 		image.style.width = canvasBounds.width + 'px';
 		image.style.height = lineBounds.height + 'px';
 		image.src = strip.toDataURL();

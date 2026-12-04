@@ -67,9 +67,13 @@ class FenceRenderChild extends MarkdownRenderChild {
 		}
 
 		const container = this.containerEl;
+		const printing = container.closest('.print') !== null;
 		const options = parseFenceOptions(header, source.split('\n').length);
 		if (options.title) {
-			container.createDiv({ cls: 'opticm-fence-title', text: options.title });
+			const title = container.createDiv({ cls: 'opticm-fence-title', text: options.title });
+			if (printing) {
+				title.style.setProperty('font-weight', 'bold', 'important');
+			}
 		}
 		const host = container.createDiv({ cls: 'opticm-fence-viewer' });
 		host.setAttribute('tabindex', '-1');
@@ -81,7 +85,6 @@ class FenceRenderChild extends MarkdownRenderChild {
 			if (!targetWindow) {
 				throw new Error('The code block has no host window.');
 			}
-			const printing = container.closest('.print') !== null;
 			let printFactory = printing ? printFactories.get(document) : undefined;
 			if (printing && !printFactory) {
 				const listeners: PrintListeners = new Set();

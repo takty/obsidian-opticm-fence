@@ -29,10 +29,6 @@
 	overflow-wrap: anywhere;
 }
 
-.print .opticm-fence-block > .opticm-fence-title {
-	font-weight: bold;
-}
-
 .opticm-fence-viewer .opticm .cm-editor {
 	font-family: var(--font-monospace);
 	font-size: var(--code-size);
@@ -63,16 +59,15 @@
 	line-height: 1.65;
 	tab-size: 4;
 	overflow: visible;
+	isolation: isolate;
 	print-color-adjust: exact;
 	-webkit-print-color-adjust: exact;
 }
 
 .opticm-fence-print-code .opticm-fence-print-row {
 	position: relative;
-	display: flex;
 	break-inside: avoid;
 	min-height: 1em;
-	isolation: isolate;
 }
 
 .opticm-fence-print-highlight {
@@ -83,21 +78,31 @@
 }
 
 .opticm-fence-print-number {
+	position: relative;
+	z-index: 1;
 	box-sizing: border-box;
-	flex: none;
+	break-inside: avoid;
 	padding-right: .4em;
 	color: var(--text-muted, #666);
 	text-align: right;
 	user-select: none;
 }
 
-.opticm-fence-print-number > img {
+.opticm-fence-print-code .opticm-fence-print-row > img.opticm-fence-print-guide {
+	/* Keep Obsidian's image decoration off the rasterized parts of the code block. */
 	margin: 0;
 	max-width: none;
+	padding: 0 !important;
+	background: transparent !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	filter: none !important;
 	pointer-events: none;
 }
 
 .opticm-fence-print-text {
+	display: block;
 	position: relative;
 	min-width: 0;
 	white-space: pre-wrap;
@@ -108,11 +113,4 @@
 	position: absolute;
 	z-index: -1;
 	top: 0;
-	margin: 0;
-	max-width: none;
-	border: 0 !important;
-	border-radius: 0 !important;
-	box-shadow: none !important;
-	filter: none !important;
-	pointer-events: none;
 }
