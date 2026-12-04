@@ -97,7 +97,6 @@ const context = await esbuild.context({
 						// Opticm resolves a default URL before calling the custom worker factory.
 						define: {
 							'import.meta.url': JSON.stringify('app://obsidian.md/'),
-							'window.matchMedia': 'viewerMatchMedia',
 						},
 					}),
 				]);
@@ -114,11 +113,7 @@ const context = await esbuild.context({
 						'export const javaWasm = ' + JSON.stringify(javaWasm),
 						'export const css = ' + JSON.stringify(css + '\n' + viewerCss),
 						// Obsidian renders PDF exports in a separate document on desktop.
-						'export function viewerForWindow(window, printListeners) { const document = window.document;\n'
-							+ 'const viewerMatchMedia = query => printListeners && query === "print" ? {'
-							+ 'addEventListener: (_, listener) => printListeners.add(listener),'
-							+ 'removeEventListener: (_, listener) => printListeners.delete(listener)'
-							+ '} : window.matchMedia(query);\n'
+						'export function viewerForWindow(window) { const document = window.document;\n'
 							+ viewer.outputFiles[0].text + '\nreturn opticmViewer.createViewer; }',
 					].join(';\n'),
 					watchFiles: [viewerEntry, worker, runtime, grammar, stylesheet, viewerStyles],

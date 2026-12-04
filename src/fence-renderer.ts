@@ -4,7 +4,6 @@ import type { createViewer, Viewer } from 'opticm/viewer';
 import { css, javaWasm, runtimeWasm, viewerForWindow, workerSource } from 'opticm-fence-assets';
 import { JAVA_FENCE } from './editor-language';
 import { parseFenceOptions } from './fence-options';
-import { snapshotPrintBlock } from './fence-print';
 import { getOpeningLines } from './fence-source';
 
 function wasmURL(base64: string): string {
@@ -13,8 +12,6 @@ function wasmURL(base64: string): string {
 }
 
 const viewerFactories = new WeakMap<Document, typeof createViewer>();
-type PrintListeners = NonNullable<Parameters<typeof viewerForWindow>[1]>;
-const printFactories = new WeakMap<Document, { create: typeof createViewer; listeners: PrintListeners }>();
 const styles = new WeakMap<Document, { element: HTMLStyleElement; users: number }>();
 
 function retainStyles(document: Document): () => void {
@@ -85,16 +82,8 @@ class FenceRenderChild extends MarkdownRenderChild {
 			if (!targetWindow) {
 				throw new Error('The code block has no host window.');
 			}
-			let printFactory = printing ? printFactories.get(document) : undefined;
-			if (printing && !printFactory) {
-				const listeners: PrintListeners = new Set();
-				printFactory = { create: viewerForWindow(targetWindow, listeners), listeners };
-				printFactories.set(document, printFactory);
-			}
-			const viewerFactory = printFactory?.create ?? viewerFactories.get(document) ?? viewerForWindow(targetWindow);
-			if (!printing) {
-				viewerFactories.set(document, viewerFactory);
-			}
+			const viewerFactory = viewerFactories.get(document) ?? viewerForWindow(targetWindow);
+			viewerFactories.set(document, viewerFactory);
 			this.register(retainStyles(document));
 
 			const workerURL = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
@@ -119,6 +108,7 @@ class FenceRenderChild extends MarkdownRenderChild {
 				codeLanguage: 'java',
 				lineNumbers: options.lineNumbers,
 				lineNumberStart: options.lineNumberStart,
+				rulers: !printing,
 				javaAnalysis: {
 					createWorker: () => {
 						const worker = new Worker(workerURL, { type: 'module' });
@@ -154,25 +144,17 @@ class FenceRenderChild extends MarkdownRenderChild {
 				}
 				container.appendChild(host);
 			}
-			if (host.isConnected) {
-				viewer.refresh();
-			}
-			if (printFactory) {
-				// Expand CodeMirror's viewport before reading the lines and Canvas.
-				for (const listener of printFactory.listeners) {
-					listener({ type: 'change', matches: true });
-				}
-				// Opticm queues Canvas painting in a microtask after CodeMirror measures.
-				// Capture only after that paint, before destroying the live viewer.
-				await Promise.resolve();
+			if (printing) {
+				const block = await viewer.createPrintBlock({ width: host.getBoundingClientRect().width });
 				if (signal.aborted) {
 					return;
 				}
-				const block = snapshotPrintBlock(host, source, options.lineNumbers, options.lineNumberStart, options.highlightedLines);
+				block.classList.toggle('opticm-fence-function-numbers', options.lineNumbers === 'function');
 				viewer.destroy();
 				this.viewer = undefined;
 				host.replaceWith(block);
-				await Promise.allSettled(Array.from(block.querySelectorAll('img'), image => image.decode()));
+			} else if (host.isConnected) {
+				viewer.refresh();
 			}
 		} catch (error) {
 			this.viewer?.destroy();

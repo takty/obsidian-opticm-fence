@@ -1,6 +1,7 @@
 declare module 'opticm/viewer' {
 	export interface Viewer {
 		setHighlightedLines(lines: number[]): void;
+		createPrintBlock(options?: { width?: number }): Promise<HTMLElement>;
 		refresh(): void;
 		destroy(): void;
 	}
@@ -10,6 +11,7 @@ declare module 'opticm/viewer' {
 		codeLanguage: 'java';
 		lineNumbers: boolean | 'function';
 		lineNumberStart: number;
+		rulers: boolean;
 		javaAnalysis: {
 			createWorker: () => Worker;
 			treeSitterWasmURL: string;
@@ -21,7 +23,7 @@ declare module 'opticm/viewer' {
 declare module 'opticm-fence-assets' {
 	export const workerSource: string;
 	export const css: string;
-	export function viewerForWindow(window: Window, printListeners?: Set<(event: { type: string; matches: boolean }) => void>): typeof import('opticm/viewer').createViewer;
+	export function viewerForWindow(window: Window): typeof import('opticm/viewer').createViewer;
 	export const runtimeWasm: string;
 	export const javaWasm: string;
 }
