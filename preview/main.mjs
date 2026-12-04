@@ -3,8 +3,8 @@ import OpticmFencePlugin from '../src/main';
 
 const markdown = `~~~java-o title:"Example.java" ln:27 hl:2-3
 void main() {
-    int value = 10;
-    System.out.println(value);
+	int value = 10;
+	System.out.println(value);
 }
 ~~~`;
 const parser = new MarkdownIt('commonmark');

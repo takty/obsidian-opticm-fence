@@ -88,6 +88,13 @@
 	padding-right: .4em;
 	color: var(--text-muted, #666);
 	text-align: right;
+	user-select: none;
+}
+
+.opticm-fence-print-number > img {
+	margin: 0;
+	max-width: none;
+	pointer-events: none;
 }
 
 .opticm-fence-print-text {

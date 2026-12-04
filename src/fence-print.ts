@@ -1,3 +1,35 @@
+function drawLineNumber(
+	number: HTMLElement, label: string, context: CanvasRenderingContext2D | null, font: string, color: string,
+): void {
+	if (!context) {
+		number.textContent = label;
+		return;
+	}
+
+	// PDF viewers select text independently of the page's user-select rules.
+	const scale = 3;
+	context.font = font;
+	const metrics = context.measureText(label);
+	const width = Math.ceil(metrics.width);
+	const ascent = Math.ceil(metrics.fontBoundingBoxAscent);
+	const descent = Math.ceil(metrics.fontBoundingBoxDescent);
+	const height = ascent + descent;
+	const canvas = context.canvas;
+	canvas.width = width * scale;
+	canvas.height = height * scale;
+	context.scale(scale, scale);
+	context.font = font;
+	context.fillStyle = color;
+	context.fillText(label, 0, ascent);
+
+	const image = number.appendChild(number.ownerDocument.createElement('img'));
+	image.alt = '';
+	image.width = width;
+	image.height = height;
+	image.style.verticalAlign = -descent + 'px';
+	image.src = canvas.toDataURL();
+}
+
 export function snapshotPrintBlock(
 	host: HTMLElement, source: string, lineNumbers: boolean | 'function', lineNumberStart: number, highlightedLines: number[],
 ): HTMLElement {
@@ -16,10 +48,14 @@ export function snapshotPrintBlock(
 	const context = strip.getContext('2d');
 	const block = document.createElement('div');
 	block.className = 'opticm-fence-print-code';
-	if (content) {
-		const { fontFamily, fontSize, lineHeight, tabSize } = window.getComputedStyle(content);
+	const contentStyle = content ? window.getComputedStyle(content) : undefined;
+	if (contentStyle) {
+		const { fontFamily, fontSize, lineHeight, tabSize } = contentStyle;
 		Object.assign(block.style, { fontFamily, fontSize, lineHeight, tabSize });
 	}
+	const numberFont = contentStyle
+		? `${contentStyle.fontSize} ${contentStyle.fontFamily}`
+		: '14px monospace';
 	const gutter = host.querySelector('.cm-gutters');
 	const gutterStyle = gutter ? window.getComputedStyle(gutter) : undefined;
 	const gutterEdge = lineNumbers === true && gutter
@@ -59,7 +95,10 @@ export function snapshotPrintBlock(
 				number.style.borderRight = `${gutterEdge.width} solid ${gutterEdge.backgroundColor}`;
 			}
 			const marker = functionNumbers[index];
-			number.textContent = marker?.textContent ?? String(lineNumberStart + index);
+			const label = marker?.textContent ?? String(lineNumberStart + index);
+			if (label.trim()) {
+				drawLineNumber(number, label, context, numberFont, gutterStyle?.color ?? '#666');
+			}
 			if (marker) {
 				const alternate = window.getComputedStyle(marker, '::before');
 				if (alternate.content !== 'none' && alternate.content !== 'normal') {
