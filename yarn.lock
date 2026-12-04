@@ -2467,10 +2467,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"globals@npm:^17.14.0":
-  version: 17.14.0
-  resolution: "globals@npm:17.14.0"
-  checksum: 10c0/422d17c24e87170d4aa566b97a53339ae451c2f4d78512594a7ca951cdb939bc4a85c10071e6dcf77ca63de48713a77f2e71eb9214e44880233dff2090e92731
+"globals@npm:^17.15.0":
+  version: 17.15.0
+  resolution: "globals@npm:17.15.0"
+  checksum: 10c0/c1999d652518ee87f669ca409cfa136be56eba954a5a88be76c4612bd6aa482746c50a67389904da05e20ca00fe432233989c91fb7724fff3ac26ba4e06eb20e
   languageName: node
   linkType: hard
 
@@ -3388,7 +3388,7 @@ __metadata:
     esbuild: "npm:0.28.2"
     eslint: "npm:^10.16.0"
     eslint-plugin-obsidianmd: "npm:^0.6.0"
-    globals: "npm:^17.14.0"
+    globals: "npm:^17.15.0"
     jiti: "npm:^2.7.0"
     markdown-it: "npm:15.0.3"
     obsidian: "npm:latest"
@@ -3422,7 +3422,7 @@ __metadata:
 
 "opticm@git+https://github.com/takty/opticm.git#main":
   version: 0.1.0
-  resolution: "opticm@https://github.com/takty/opticm.git#commit=9f1a81eb6f2be8aece51f649cade244834a466bf"
+  resolution: "opticm@https://github.com/takty/opticm.git#commit=a8d3ee0ca41158f9a4e0074bc127e7fb50ee7efa"
   dependencies:
     "@codemirror/autocomplete": "npm:6.20.4"
     "@codemirror/commands": "npm:6.11.2"
@@ -3443,7 +3443,7 @@ __metadata:
     tern: "npm:0.24.3"
     tree-sitter-java: "npm:0.23.5"
     web-tree-sitter: "npm:0.27.2"
-  checksum: 10c0/c47fab7c7d3fd7751dafadee83fbb460b5f13a97ee2b628dc29295c9c3f2d429f3b6678aba35ba38a26eba196a1bd48252d12157ff86b659d6013783fe743493
+  checksum: 10c0/a68d2f85969870426676c7c7d284ac37ba1d1c7edcdf65e722d658cd4a7669d752695af7361a21a4e0139caf145c9be7b7fdefc6f1c1d01447446cd053dd0f0d
   languageName: node
   linkType: hard
 

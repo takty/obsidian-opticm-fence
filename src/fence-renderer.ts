@@ -1,7 +1,7 @@
 import { loadPrism, MarkdownRenderChild } from 'obsidian';
 import type { MarkdownPostProcessorContext, Plugin } from 'obsidian';
-import type { createViewer, Viewer } from 'opticm/viewer';
-import { css, javaWasm, runtimeWasm, viewerForWindow, workerSource } from 'opticm-fence-assets';
+import { createViewer, type Viewer } from 'opticm/viewer';
+import { css, javaWasm, runtimeWasm, workerSource } from 'opticm-fence-assets';
 import { JAVA_FENCE } from './editor-language';
 import { parseFenceOptions } from './fence-options';
 import { getOpeningLines } from './fence-source';
@@ -11,7 +11,6 @@ function wasmURL(base64: string): string {
 	return URL.createObjectURL(new Blob([bytes], { type: 'application/wasm' }));
 }
 
-const viewerFactories = new WeakMap<Document, typeof createViewer>();
 const styles = new WeakMap<Document, { element: HTMLStyleElement; users: number }>();
 
 function retainStyles(document: Document): () => void {
@@ -82,8 +81,6 @@ class FenceRenderChild extends MarkdownRenderChild {
 			if (!targetWindow) {
 				throw new Error('The code block has no host window.');
 			}
-			const viewerFactory = viewerFactories.get(document) ?? viewerForWindow(targetWindow);
-			viewerFactories.set(document, viewerFactory);
 			this.register(retainStyles(document));
 
 			const workerURL = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
@@ -103,21 +100,16 @@ class FenceRenderChild extends MarkdownRenderChild {
 				document.body.appendChild(staging);
 				staging.appendChild(host);
 			}
-			const viewer = await viewerFactory(host, {
+			const viewer = await createViewer(host, {
 				value: source,
 				codeLanguage: 'java',
+				signal,
+				autoHeight: true,
 				lineNumbers: options.lineNumbers,
 				lineNumberStart: options.lineNumberStart,
 				rulers: !printing,
 				javaAnalysis: {
-					createWorker: () => {
-						const worker = new Worker(workerURL, { type: 'module' });
-						// Let Opticm reject its pending work and terminate the worker on unload.
-						signal.addEventListener('abort', () => {
-							worker.dispatchEvent(new Event('messageerror'));
-						}, { once: true });
-						return worker;
-					},
+					createWorker: () => new Worker(workerURL, { type: 'module' }),
 					treeSitterWasmURL,
 					javaWasmURL,
 				},

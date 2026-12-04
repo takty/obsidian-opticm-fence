@@ -15,7 +15,6 @@ const worker = join(opticmDist, 'analysis-worker-java.min.js');
 const runtime = join(opticmDist, 'web-tree-sitter.wasm');
 const grammar = join(opticmDist, 'tree-sitter-java.wasm');
 const stylesheet = join(opticmDist, 'opticm.min.css');
-const viewerStyles = 'src/fence-viewer.css';
 
 const licensesDir = join(opticmDist, 'licenses');
 const markdownPackage = require.resolve('markdown-it/package.json');
@@ -59,6 +58,8 @@ const context = await esbuild.context({
 	},
 	entryPoints: [preview ? 'preview/main.mjs' : 'src/main.ts'],
 	bundle: true,
+	// Opticm resolves a default URL before calling the custom worker factory.
+	define: { 'import.meta.url': JSON.stringify('app://obsidian.md/') },
 	alias: preview ? { obsidian: './preview/obsidian.mjs' } : {},
 	external: preview ? [] : ['obsidian', ...builtinModules],
 	format: preview ? 'esm' : 'cjs',
@@ -82,23 +83,11 @@ const context = await esbuild.context({
 				namespace: 'opticm-fence-assets',
 			}));
 			build.onLoad({ filter: /.*/, namespace: 'opticm-fence-assets' }, async () => {
-				const [workerSource, runtimeWasm, javaWasm, css, viewerCss, viewer] = await Promise.all([
+				const [workerSource, runtimeWasm, javaWasm, css] = await Promise.all([
 					readFile(worker, 'utf8'),
 					readFile(runtime, 'base64'),
 					readFile(grammar, 'base64'),
 					readFile(stylesheet, 'utf8'),
-					readFile(viewerStyles, 'utf8'),
-					esbuild.build({
-						entryPoints: [viewerEntry],
-						bundle: true,
-						format: 'iife',
-						globalName: 'opticmViewer',
-						write: false,
-						// Opticm resolves a default URL before calling the custom worker factory.
-						define: {
-							'import.meta.url': JSON.stringify('app://obsidian.md/'),
-						},
-					}),
 				]);
 				// Electron workers can expose process even though WASM must load through browser URLs.
 				const browserWorker = await esbuild.transform(workerSource, {
@@ -111,12 +100,9 @@ const context = await esbuild.context({
 						'export const workerSource = ' + JSON.stringify(browserWorker.code),
 						'export const runtimeWasm = ' + JSON.stringify(runtimeWasm),
 						'export const javaWasm = ' + JSON.stringify(javaWasm),
-						'export const css = ' + JSON.stringify(css + '\n' + viewerCss),
-						// Obsidian renders PDF exports in a separate document on desktop.
-						'export function viewerForWindow(window) { const document = window.document;\n'
-							+ viewer.outputFiles[0].text + '\nreturn opticmViewer.createViewer; }',
+						'export const css = ' + JSON.stringify(css),
 					].join(';\n'),
-					watchFiles: [viewerEntry, worker, runtime, grammar, stylesheet, viewerStyles],
+					watchFiles: [worker, runtime, grammar, stylesheet],
 				};
 			});
 		},

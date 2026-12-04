@@ -9,6 +9,8 @@ declare module 'opticm/viewer' {
 	export function createViewer(container: HTMLElement, options: {
 		value: string;
 		codeLanguage: 'java';
+		signal: AbortSignal;
+		autoHeight: boolean;
 		lineNumbers: boolean | 'function';
 		lineNumberStart: number;
 		rulers: boolean;
@@ -23,7 +25,6 @@ declare module 'opticm/viewer' {
 declare module 'opticm-fence-assets' {
 	export const workerSource: string;
 	export const css: string;
-	export function viewerForWindow(window: Window): typeof import('opticm/viewer').createViewer;
 	export const runtimeWasm: string;
 	export const javaWasm: string;
 }
