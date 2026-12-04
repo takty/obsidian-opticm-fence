@@ -1,4 +1,4 @@
-import { copyFile, readFile, readdir } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir } from 'node:fs/promises';
 import { builtinModules, createRequire } from 'node:module';
 import { dirname, join, sep } from 'node:path';
 import process from 'node:process';
@@ -8,7 +8,9 @@ const require = createRequire(import.meta.url);
 const viewerEntry = require.resolve('opticm/viewer');
 const opticmDist = dirname(viewerEntry);
 const prod = process.argv[2] === 'production';
+const preview = process.argv[2] === 'preview';
 const outputDir = 'dist/opticm-fence';
+const previewDir = 'dist/preview';
 const worker = join(opticmDist, 'analysis-worker-java.min.js');
 const runtime = join(opticmDist, 'web-tree-sitter.wasm');
 const grammar = join(opticmDist, 'tree-sitter-java.wasm');
@@ -55,20 +57,21 @@ const context = await esbuild.context({
 	banner: {
 		js: '/* Bundled Opticm and third-party license notices\n\n' + notices.replaceAll('*/', '* /') + '\n*/',
 	},
-	entryPoints: ['src/main.ts'],
+	entryPoints: [preview ? 'preview/main.mjs' : 'src/main.ts'],
 	bundle: true,
-	external: ['obsidian', ...builtinModules],
-	format: 'cjs',
+	alias: preview ? { obsidian: './preview/obsidian.mjs' } : {},
+	external: preview ? [] : ['obsidian', ...builtinModules],
+	format: preview ? 'esm' : 'cjs',
 	target: 'es2021',
 	logLevel: 'info',
 	sourcemap: prod ? false : 'inline',
-	outfile: join(outputDir, 'main.js'),
+	outfile: preview ? join(previewDir, 'preview.js') : join(outputDir, 'main.js'),
 	minify: prod,
 	plugins: [{
 		name: 'opticm-fence-assets',
 		setup(build) {
 			build.onEnd(async result => {
-				if (result.errors.length > 0) {
+				if (preview || result.errors.length > 0) {
 					return;
 				}
 				await Promise.all(['manifest.json', 'styles.css'].map(file => copyFile(file, join(outputDir, file))));
@@ -125,7 +128,16 @@ const context = await esbuild.context({
 	}],
 });
 
-if (prod) {
+if (preview) {
+	await mkdir(previewDir, { recursive: true });
+	await Promise.all([
+		copyFile('preview/index.html', join(previewDir, 'index.html')),
+		copyFile('styles.css', join(previewDir, 'styles.css')),
+	]);
+	await context.watch();
+	const { port } = await context.serve({ host: '127.0.0.1', servedir: previewDir });
+	console.log(`Preview: http://127.0.0.1:${port}/`);
+} else if (prod) {
 	try {
 		await context.rebuild();
 	} finally {

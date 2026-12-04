@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opticm Fence preview</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+	body {
+		--font-monospace: ui-monospace, monospace;
+		--code-size: .9rem;
+		--background-secondary: #f4f5f7;
+		--background-modifier-border: #c9ccd1;
+		--text-normal: #202124;
+		font: 1rem/1.5 system-ui, sans-serif;
+		color: var(--text-normal);
+		max-width: 72rem;
+		margin: 1.5rem auto;
+		padding: 0 1rem;
+	}
+</style>
+<h1>Opticm Fence preview</h1>
+<p id="status" role="status">Rendering…</p>
+<main>
+	<h2>Reading view</h2>
+	<div class="preview"></div>
+	<h2>Print layout</h2>
+	<div class="preview print"></div>
+</main>
+<script src="preview.js" type="module"></script>
+</html>

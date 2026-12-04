@@ -39,4 +39,8 @@ On desktop, use Obsidian's **Export to PDF** command. The plugin uses the Viewer
 
 ## Develop
 
+Run `npm run preview` and open the local URL printed in the terminal. The page uses the plugin's renderer and bundled Opticm assets to show a fixed Java example in reading and print layouts. To change the example, edit `preview/main.mjs`. Changes to the bundled code are rebuilt automatically. Refresh the page to load the new bundle and restart the command after changing the preview HTML or `styles.css`.
+
+The browser preview uses CommonMark and a small substitute for the Obsidian APIs. Verify Obsidian themes, Source mode, Live Preview, other plugins, and Obsidian's PDF export in the desktop app.
+
 Use `yarn dev` to watch for changes and `yarn lint` to check the source. Rebuild and reload Obsidian after changing the plugin. The editor alias uses Obsidian's legacy CodeMirror language table, so verify Source mode and Live Preview when testing a new Obsidian version.
