@@ -13,6 +13,7 @@ declare module 'opticm/viewer' {
 		autoHeight: boolean;
 		lineNumbers: boolean | 'function';
 		lineNumberStart: number;
+		lineWrapping: boolean;
 		rulers: boolean;
 		javaAnalysis: {
 			createWorker: () => Worker;

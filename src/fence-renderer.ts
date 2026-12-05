@@ -107,7 +107,8 @@ class FenceRenderChild extends MarkdownRenderChild {
 				autoHeight: true,
 				lineNumbers: options.lineNumbers,
 				lineNumberStart: options.lineNumberStart,
-				rulers: !printing,
+				lineWrapping: printing,
+				rulers: true,
 				javaAnalysis: {
 					createWorker: () => new Worker(workerURL, { type: 'module' }),
 					treeSitterWasmURL,
@@ -141,7 +142,6 @@ class FenceRenderChild extends MarkdownRenderChild {
 				if (signal.aborted) {
 					return;
 				}
-				block.classList.toggle('opticm-fence-function-numbers', options.lineNumbers === 'function');
 				viewer.destroy();
 				this.viewer = undefined;
 				host.replaceWith(block);

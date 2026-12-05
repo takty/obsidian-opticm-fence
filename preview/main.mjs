@@ -1,12 +1,36 @@
 import MarkdownIt from 'markdown-it';
 import OpticmFencePlugin from '../src/main';
 
-const markdown = `~~~java-o title:"Example.java" ln:27 hl:28-29
+const longFunction = (name, first, count) => [
+	`	int ${name}() {`,
+	...Array.from({ length: count }, (_, index) => `		int value${first + index} = ${first + index};`),
+	'\t\tSystem.out.println("This deliberately long line checks wrapped print output without changing the guide image dimensions.");',
+	`		return value${first};`,
+	'	}',
+].join('\n');
+const functionCode = [
+	'class Functions {',
+	longFunction('first', 0, 20),
+	longFunction('second', 20, 20),
+	'}',
+].join('\n');
+const markdown = [
+	`~~~java-o title:"Example.java" ln:27 hl:28-29
 void main() {
 	int value = 10;
 	System.out.println(value);
 }
-~~~`;
+~~~`,
+	`~~~java-o title:"Function numbers" ln:function hl:12-14,46
+${functionCode}
+~~~`,
+	`~~~java-o title:"No line numbers" ln:false
+void main() {
+	int value = 10;
+	System.out.println(value);
+}
+~~~`,
+].join('\n\n');
 const parser = new MarkdownIt('commonmark');
 const note = { path: 'preview.md' };
 const plugin = new OpticmFencePlugin();
